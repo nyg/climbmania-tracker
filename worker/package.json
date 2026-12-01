@@ -10,6 +10,6 @@
     "tail": "wrangler tail"
   },
   "devDependencies": {
-    "wrangler": "4.155.0"
+    "wrangler": "4.169.0"
   }
 }
