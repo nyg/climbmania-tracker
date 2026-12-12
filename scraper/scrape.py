@@ -257,8 +257,11 @@ def scrape(output: str, delay: float, since: date | None, if_new_results: bool) 
     print(f"Found {total} past events.\n")
 
     previous: dict[int, dict] = {}
+    previous_scraped_at: datetime | None = None
     if Path(output).exists():
-        previous = {e["id"]: e for e in json.loads(Path(output).read_text(encoding="utf-8"))["events"]}
+        previous_data = json.loads(Path(output).read_text(encoding="utf-8"))
+        previous = {e["id"]: e for e in previous_data["events"]}
+        previous_scraped_at = datetime.fromisoformat(previous_data["scrapedAt"])
 
     events_out: list[dict] = []
 
@@ -275,7 +278,14 @@ def scrape(output: str, delay: float, since: date | None, if_new_results: bool) 
 
         results_soup = fetch(meta["url"], session)
         if not results_soup:
-            sys.exit(f"Failed to fetch event {meta['id']}: {output} is left unchanged.")
+            has_new_results = (
+                previous_scraped_at is not None
+                and _event_time(meta["date"], QUALIFICATION_END_HOUR) > previous_scraped_at
+            )
+            if meta["id"] in previous or has_new_results:
+                sys.exit(f"Failed to fetch event {meta['id']}: {output} is left unchanged.")
+            print(f"  Skipping event {meta['id']} (fetch failed, and it had no results in {output}).")
+            continue
 
         categories = parse_results_page(results_soup)
         if not categories:
