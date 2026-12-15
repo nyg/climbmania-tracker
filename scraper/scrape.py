@@ -32,8 +32,8 @@ HEADERS = {
 }
 
 
-RETRY_COUNT = 3
-RETRY_DELAY = 2.0  # seconds between retries
+RETRY_COUNT = 5
+RETRY_DELAY = 2.0  # seconds before the first retry, doubled before each next one
 
 
 def fetch(url: str, session: requests.Session) -> BeautifulSoup | None:
@@ -44,8 +44,9 @@ def fetch(url: str, session: requests.Session) -> BeautifulSoup | None:
             return BeautifulSoup(resp.text, "html.parser")
         except requests.RequestException as exc:
             if attempt <= RETRY_COUNT:
-                print(f"  ⟳ attempt {attempt} failed ({exc}), retrying in {RETRY_DELAY}s…", file=sys.stderr)
-                time.sleep(RETRY_DELAY)
+                delay = RETRY_DELAY * 2 ** (attempt - 1)
+                print(f"  ⟳ attempt {attempt} failed ({exc}), retrying in {delay}s…", file=sys.stderr)
+                time.sleep(delay)
             else:
                 print(f"  ✗ giving up after {RETRY_COUNT} retries: {exc}", file=sys.stderr)
     return None
