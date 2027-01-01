@@ -13,6 +13,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: nyg/workflows/.github/workflows/update-goatcounter.yml@b44dced7974e11904b1f1c188a9333377be35a3a # v1.0.0
+    uses: nyg/workflows/.github/workflows/update-goatcounter.yml@2f1f82c3a21ce6c6afd63121b1cc44ddde7cb12c # v1.7.0
     with:
       script: public/count.js
